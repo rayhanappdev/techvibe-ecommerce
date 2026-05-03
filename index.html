@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NEXUS — Smart Technology</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css">
+<li><a href="admin.html" class="btn btn-primary">Admin</a></li>
+</head>
+<body>
+
+<div id="toast" class="toast">
+  <svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:#4ade80">
+    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+  </svg>
+  <span id="toast-msg">Added to cart!</span>
+</div>
+
+<div class="panel-overlay" id="panelOverlay" onclick="closeWishlist()"></div>
+
+<div class="wishlist-panel" id="wishlistPanel">
+  <div class="panel-header">
+    <span class="panel-title">Wishlist <span id="wishlistCount" style="color:var(--blue-bright);font-size:14px;font-weight:600;">(0)</span></span>
+    <svg class="panel-close" onclick="closeWishlist()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </div>
+  <div class="panel-body" id="wishlistBody">
+    <div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <p>Your wishlist is empty</p>
+    </div>
+  </div>
+</div>
+
+<div class="search-overlay" id="searchOverlay">
+  <div class="search-box">
+    <div class="search-input-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="searchInput" placeholder="Search products..." oninput="handleSearch(this.value)" autocomplete="off"/>
+      <button onclick="closeSearch()" style="color:var(--white-40);font-size:13px;font-weight:600;padding:8px 12px;border-radius:6px;transition:var(--trans);">ESC</button>
+    </div>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+</div>
+
+<nav id="navbar">
+  <div class="container">
+    <div class="nav-inner">
+      <!-- লোগো নাম পরিবর্তন -->
+      <a class="nav-logo" onclick="showPage('home')" style="cursor:pointer;">TECH<span>VIBE</span></a>
+      
+      <ul class="nav-links">
+        <li><a href="#" onclick="showPage('home')" id="nav-home">Home</a></li>
+        <li><a href="#" onclick="showPage('listing')" id="nav-listing">Products</a></li>
+        <li><a href="#" onclick="showPage('about')" id="nav-about">About</a></li>
+        <li><a href="#" onclick="showPage('contact')" id="nav-contact">Contact</a></li>
+        <!-- এই নিচের লাইনটি অবশ্যই যোগ করবেন অ্যাডমিন প্যানেলের জন্য -->
+        <li><a href="admin.html" class="btn-admin-link">Admin</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+      <div class="nav-actions">
+        <button class="nav-icon-btn" onclick="openSearch()" title="Search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <button class="nav-icon-btn" onclick="openWishlist()" title="Wishlist">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </button>
+        <button class="nav-icon-btn" onclick="showPage('cart')" title="Cart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span class="cart-count" id="cartCount">0</span>
+        </button>
+        <button class="btn btn-primary btn-sm" onclick="showPage('auth')">Sign In</button>
+        <button class="hamburger" id="hamburger" onclick="toggleMobile()">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#" onclick="showPage('home');toggleMobile()">Home</a>
+  <a href="#" onclick="showPage('listing');toggleMobile()">Products</a>
+  <a href="#" onclick="showPage('about');toggleMobile()">About</a>
+  <a href="#" onclick="showPage('contact');toggleMobile()">Contact</a>
+  <a href="#" onclick="showPage('cart');toggleMobile()">Cart</a>
+  <a href="#" onclick="showPage('auth');toggleMobile()">Sign In</a>
+</div>
+
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="container">
+      <div class="hero-inner">
+        <div class="hero-content">
+          <div class="hero-eyebrow"><span class="tag"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>New Collection 2025</span></div>
+          <h1 class="hero-title">
+            <span class="line">Upgrade Your</span>
+            <span class="line">Lifestyle with</span>
+            <span class="line accent">Smart Technology</span>
+          </h1>
+          <p class="hero-subtitle">Experience the future on your wrist and in your ears. Premium smart devices engineered for those who demand excellence.</p>
+          <div class="hero-ctas">
+            <button class="btn btn-primary btn-lg" onclick="showPage('listing')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+              Shop Now
+            </button>
+            <button class="btn btn-outline btn-lg" onclick="showPage('about')">Learn More</button>
+          </div>
+          <div class="hero-stats">
+            <div class="stat"><div class="stat-num">50K+</div><div class="stat-label">Happy Customers</div></div>
+            <div class="stat"><div class="stat-num">200+</div><div class="stat-label">Products</div></div>
+            <div class="stat"><div class="stat-num">4.9★</div><div class="stat-label">Avg Rating</div></div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-device">
+            <div class="hero-device-card">
+              <div class="hero-glow"></div>
+              <svg class="hero-watch-svg" viewBox="0 0 200 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="72" y="0" width="56" height="44" rx="10" fill="#1a1b22" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                <rect x="30" y="40" width="140" height="160" rx="32" fill="#0d0d0d" stroke="rgba(59,130,246,0.6)" stroke-width="1.5"/>
+                <rect x="36" y="46" width="128" height="148" rx="28" fill="#111217"/>
+                <rect x="42" y="52" width="116" height="136" rx="24" fill="#050505"/>
+                <rect x="42" y="52" width="116" height="136" rx="24" fill="url(#screenGrad)" opacity="0.8"/>
+                <defs>
+                  <linearGradient id="screenGrad" x1="42" y1="52" x2="158" y2="188" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#1a2744"/>
+                    <stop offset="100%" stop-color="#050510"/>
+                  </linearGradient>
+                </defs>
+                <text x="100" y="100" text-anchor="middle" fill="white" font-size="36" font-weight="800" font-family="'Syne',sans-serif">10:42</text>
+                <text x="100" y="120" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="11" font-family="sans-serif">MON, MAY 03</text>
+                <circle cx="100" cy="150" r="26" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="5"/>
+                <circle cx="100" cy="150" r="26" fill="none" stroke="#3b82f6" stroke-width="5" stroke-dasharray="130 163" stroke-linecap="round" transform="rotate(-90 100 150)"/>
+                <circle cx="100" cy="150" r="26" fill="none" stroke="#22c55e" stroke-width="5" stroke-dasharray="90 163" stroke-linecap="round" transform="rotate(-90 100 150)" opacity="0.6"/>
+                <text x="100" y="155" text-anchor="middle" fill="white" font-size="11" font-weight="700" font-family="sans-serif">87%</text>
+                <rect x="168" y="75" width="6" height="24" rx="3" fill="#1a1b22" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+                <rect x="72" y="196" width="56" height="44" rx="10" fill="#1a1b22" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+                <rect x="88" y="218" width="24" height="6" rx="3" fill="#333" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+              </svg>
+            </div>
+            <div class="floating-badge badge-1"><span class="fb-dot green"></span>Live Health Monitor</div>
+            <div class="floating-badge badge-2"><div class="fb-rating"><span class="stars">★★★★★</span><span style="font-size:12px;color:var(--white-70)">4.9</span></div></div>
+            <div class="floating-badge badge-3" style="font-size:12px;"><span class="fb-dot blue"></span>GPS Enabled</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee-strip"><div class="marquee-track" id="marqueeTrack"></div></div>
+
+  <section class="section-pad">
+    <div class="container">
+      <div class="section-header">
+        <span class="tag">Browse Collection</span>
+        <h2 class="section-title">Shop by Category</h2>
+        <p class="section-sub">From precision-engineered smart watches to cutting-edge audio — find your perfect tech companion.</p>
+      </div>
+      <div class="categories-grid">
+        <div class="cat-card featured" onclick="filterCategory('Smart Watches'); showPage('listing')">
+          <div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="5" y1="6" x2="19" y2="6"/><line x1="5" y1="18" x2="19" y2="18"/><circle cx="12" cy="12" r="2"/></svg></div>
+          <div class="cat-name">Smart Watches</div>
+          <div class="cat-count">32 Products</div>
+        </div>
+        <div class="cat-card" onclick="filterCategory('Headphones'); showPage('listing')">
+          <div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></div>
+          <div class="cat-name">Headphones</div>
+          <div class="cat-count">28 Products</div>
+        </div>
+        <div class="cat-card" onclick="filterCategory('Bluetooth'); showPage('listing')">
+          <div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg></div>
+          <div class="cat-name">Bluetooth Devices</div>
+          <div class="cat-count">19 Products</div>
+        </div>
+        <div class="cat-card" onclick="filterCategory('Gadgets'); showPage('listing')">
+          <div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3h-8l-2 4h12l-2-4z"/><circle cx="12" cy="14" r="2"/></svg></div>
+          <div class="cat-name">Gadgets</div>
+          <div class="cat-count">45 Products</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad" style="padding-top:0">
+    <div class="container">
+      <div class="section-header">
+        <span class="tag">Best Sellers</span>
+        <h2 class="section-title">Featured Products</h2>
+        <p class="section-sub">Hand-picked premium devices with exceptional reviews and unmatched performance.</p>
+      </div>
+      <div class="products-grid" id="featuredProducts"></div>
+      <div style="text-align:center;margin-top:40px"><button class="btn btn-outline btn-lg" onclick="showPage('listing')">View All Products &rarr;</button></div>
+    </div>
+  </section>
+
+  <section class="section-pad" style="padding-top:0">
+    <div class="container">
+      <div class="offers-grid">
+        <div class="offer-card primary">
+          <div class="offer-bg"></div>
+          <div class="offer-visual">
+            <svg width="180" height="180" viewBox="0 0 200 240" fill="none" xmlns="http://www.w3.org/2000/svg" opacity="0.6">
+              <rect x="30" y="40" width="140" height="160" rx="32" fill="#0d0d0d" stroke="rgba(59,130,246,0.4)" stroke-width="1.5"/>
+              <rect x="42" y="52" width="116" height="136" rx="24" fill="#050505"/>
+              <rect x="42" y="52" width="116" height="136" rx="24" fill="url(#og2)" opacity="0.8"/>
+              <defs><linearGradient id="og2" x1="42" y1="52" x2="158" y2="188"><stop offset="0%" stop-color="#1a2744"/><stop offset="100%" stop-color="#050510"/></linearGradient></defs>
+              <text x="100" y="110" text-anchor="middle" fill="white" font-size="32" font-weight="800" font-family="sans-serif">10:42</text>
+              <circle cx="100" cy="150" r="26" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="5"/>
+              <circle cx="100" cy="150" r="26" fill="none" stroke="#3b82f6" stroke-width="5" stroke-dasharray="130 163" stroke-linecap="round" transform="rotate(-90 100 150)"/>
+              <rect x="72" y="0" width="56" height="44" rx="10" fill="#1a1b22"/><rect x="72" y="196" width="56" height="44" rx="10" fill="#1a1b22"/>
+            </svg>
+          </div>
+          <div class="offer-content">
+            <div class="offer-eyebrow">⚡ Flash Deal · Limited Stock</div>
+            <div class="offer-title">Nexus Pro Watch<br>Series X</div>
+            <div class="offer-subtitle">Save $120 — Today Only</div>
+            <div class="countdown" id="countdown"></div>
+            <button class="btn btn-primary" onclick="addToCart(products[0]);showToast('Added to cart!')">Grab the Deal</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <div class="offer-card" style="flex:1;min-height:0">
+            <div class="offer-bg" style="background:linear-gradient(135deg,#1a1f2e,#0d1117)"></div>
+            <div class="offer-content">
+              <div class="offer-eyebrow">🎧 New Arrival</div>
+              <div class="offer-title" style="font-size:22px">AuraSound<br>Pro Max</div>
+              <div class="offer-subtitle" style="font-size:13px;margin-bottom:16px">Active Noise Cancellation · 40hr battery</div>
+              <button class="btn btn-outline btn-sm" onclick="openProduct(1)">View Details</button>
+            </div>
+          </div>
+          <div class="offer-card" style="flex:1;min-height:0">
+            <div class="offer-bg" style="background:linear-gradient(135deg,#1a2410,#0d170d)"></div>
+            <div class="offer-content">
+              <div class="offer-eyebrow" style="color:#4ade80">✦ Member Deal</div>
+              <div class="offer-title" style="font-size:22px">Free Shipping<br>on All Orders</div>
+              <div class="offer-subtitle" style="font-size:13px;margin-bottom:16px">Sign up to unlock exclusive member benefits</div>
+              <button class="btn btn-sm" style="background:#22c55e22;border:1px solid #22c55e44;color:#4ade80;border-radius:8px;padding:9px 18px;font-size:13px;font-weight:600;" onclick="showPage('auth')">Join Free →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad" style="padding-top:0">
+    <div class="container">
+      <div class="section-header"><span class="tag">Customer Love</span><h2 class="section-title">What People Say</h2></div>
+      <div class="reviews-grid">
+        <div class="review-card">
+          <div class="review-top"><div class="reviewer"><div class="reviewer-avatar">JS</div><div><div class="reviewer-name">Jake Sullivan</div><div class="reviewer-date">April 28, 2025</div></div></div><div class="stars">★★★★★</div></div>
+          <div class="review-quote"><span class="quote-mark">"</span>The Nexus Pro Watch is absolutely stunning. Battery life is unreal — 5 days on a single charge. Best tech purchase I've made.</div>
+        </div>
+        <div class="review-card">
+          <div class="review-top"><div class="reviewer"><div class="reviewer-avatar" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">AM</div><div><div class="reviewer-name">Anika Mehra</div><div class="reviewer-date">May 1, 2025</div></div></div><div class="stars">★★★★★</div></div>
+          <div class="review-quote"><span class="quote-mark">"</span>AuraSound headphones changed how I experience music. The noise cancellation is surgical. Crystal clear sound at any volume.</div>
+        </div>
+        <div class="review-card">
+          <div class="review-top"><div class="reviewer"><div class="reviewer-avatar" style="background:linear-gradient(135deg,#22c55e,#3b82f6)">RC</div><div><div class="reviewer-name">Rafael Cruz</div><div class="reviewer-date">April 25, 2025</div></div></div><div class="stars">★★★★★</div></div>
+          <div class="review-quote"><span class="quote-mark">"</span>Shipping was lightning fast and the packaging premium. Nexus is the real deal — my whole team has switched over.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad" style="padding-top:0">
+    <div class="container">
+      <div class="newsletter-section">
+        <h2 class="newsletter-title">Stay Ahead of the Curve</h2>
+        <p class="newsletter-sub">Get exclusive deals, early access to new drops, and tech insights — delivered to your inbox.</p>
+        <div class="newsletter-form"><input class="newsletter-input" type="email" placeholder="your@email.com"/><button class="btn btn-primary" onclick="showToast('Subscribed successfully! 🎉')">Subscribe</button></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="page" id="page-listing" style="padding-top:88px;">
+  <div class="container">
+    <div class="breadcrumb"><a onclick="showPage('home')">Home</a><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg><span>Products</span></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:28px 0 32px">
+      <div><h1 style="font-family:var(--font-display);font-size:36px;font-weight:800;letter-spacing:-0.02em;margin-bottom:6px">All Products</h1><p style="color:var(--white-70);font-size:14px">Discover our complete range of premium smart devices</p></div>
+    </div>
+    <div class="listing-layout">
+      <aside class="filter-panel">
+        <div class="filter-title">Filters</div>
+        <div class="filter-section">
+          <div class="filter-label">Category</div>
+          <label class="filter-option"><input type="checkbox" value="Smart Watches" onchange="applyFilters()" checked/><label>Smart Watches</label></label>
+          <label class="filter-option"><input type="checkbox" value="Headphones" onchange="applyFilters()" checked/><label>Headphones</label></label>
+          <label class="filter-option"><input type="checkbox" value="Bluetooth" onchange="applyFilters()" checked/><label>Bluetooth</label></label>
+          <label class="filter-option"><input type="checkbox" value="Gadgets" onchange="applyFilters()" checked/><label>Gadgets</label></label>
+        </div>
+        <div class="filter-section">
+          <div class="filter-label">Brand</div>
+          <label class="filter-option"><input type="checkbox" value="Nexus" onchange="applyFilters()" checked/><label>Nexus</label></label>
+          <label class="filter-option"><input type="checkbox" value="Aura" onchange="applyFilters()" checked/><label>Aura</label></label>
+          <label class="filter-option"><input type="checkbox" value="Volt" onchange="applyFilters()" checked/><label>Volt</label></label>
+          <label class="filter-option"><input type="checkbox" value="Echo" onchange="applyFilters()" checked/><label>Echo</label></label>
+        </div>
+        <div class="filter-section">
+          <div class="filter-label">Price Range</div>
+          <div class="range-wrap"><input type="range" min="50" max="600" value="600" id="priceRange" oninput="updatePriceRange(this.value)"/><div class="range-vals"><span>$50</span><span id="priceRangeVal">$600</span></div></div>
+        </div>
+        <div class="filter-section">
+          <div class="filter-label">Rating</div>
+          <label class="filter-option"><input type="checkbox" value="5" onchange="applyFilters()" checked/><label>★★★★★ (5.0)</label></label>
+          <label class="filter-option"><input type="checkbox" value="4" onchange="applyFilters()" checked/><label>★★★★☆ (4.0+)</label></label>
+          <label class="filter-option"><input type="checkbox" value="3" onchange="applyFilters()" checked/><label>★★★☆☆ (3.0+)</label></label>
+        </div>
+        <button class="btn btn-outline btn-sm btn-block" onclick="resetFilters()">Reset Filters</button>
+      </aside>
+      <div>
+        <div class="listing-header">
+          <span class="listing-count" id="listingCount">Showing all products</span>
+          <select class="listing-sort" onchange="sortProducts(this.value)">
+            <option value="featured">Featured</option><option value="price-asc">Price: Low to High</option><option value="price-desc">Price: High to Low</option><option value="rating">Top Rated</option><option value="newest">Newest</option>
+          </select>
+        </div>
+        <div class="listing-grid" id="listingGrid"></div>
+      </div>
+    </div>
+    <div style="height:80px"></div>
+  </div>
+</div>
+
+<div class="page" id="page-detail" style="padding-top:68px;">
+  <div class="container">
+    <div class="breadcrumb"><a onclick="showPage('home')">Home</a><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg><a onclick="showPage('listing')">Products</a><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg><span id="detailBread">Product</span></div>
+    <div class="detail-layout" id="detailContent"></div>
+    <div class="detail-tabs">
+      <div class="tab-nav"><button class="tab-btn active" onclick="switchTab('specs')">Specifications</button><button class="tab-btn" onclick="switchTab('reviews')">Reviews (24)</button><button class="tab-btn" onclick="switchTab('shipping')">Shipping & Returns</button></div>
+      <div class="tab-content active" id="tab-specs"><div id="detailSpecsContent"></div></div>
+      <div class="tab-content" id="tab-reviews">
+        <div class="review-list">
+          <div class="review-item"><div class="review-header"><span class="review-name">Michael T.</span><span class="review-date">April 30, 2025</span></div><div class="stars" style="margin-bottom:8px">★★★★★</div><div class="review-text">Absolutely incredible product. Build quality is second to none. Worth every penny — this is the premium experience I was expecting.</div></div>
+          <div class="review-item"><div class="review-header"><span class="review-name">Priya K.</span><span class="review-date">April 22, 2025</span></div><div class="stars" style="margin-bottom:8px">★★★★☆</div><div class="review-text">Great device, very sleek design. The health tracking is accurate and the screen is gorgeous. Only wish battery was slightly better.</div></div>
+          <div class="review-item"><div class="review-header"><span class="review-name">David L.</span><span class="review-date">April 15, 2025</span></div><div class="stars" style="margin-bottom:8px">★★★★★</div><div class="review-text">Shipped in 2 days, perfect packaging. The device exceeded my expectations. Already recommended to 3 friends.</div></div>
+        </div>
+      </div>
+      <div class="tab-content" id="tab-shipping">
+        <div style="color:var(--white-70);font-size:15px;line-height:1.8;max-width:640px">
+          <p style="margin-bottom:16px"><strong style="color:var(--white)">Free Shipping</strong> on all orders over $75. Standard delivery in 3–5 business days. Express 1–2 day shipping available at checkout.</p>
+          <p style="margin-bottom:16px"><strong style="color:var(--white)">Easy Returns</strong> — 30-day hassle-free returns. If you're not 100% satisfied, return your item in original condition for a full refund.</p>
+          <p><strong style="color:var(--white)">International Shipping</strong> available to 50+ countries. Customs and duties may apply depending on destination.</p>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:60px;padding-bottom:80px"><div class="section-header" style="text-align:left;margin-bottom:32px"><h2 class="section-title" style="font-size:28px">You May Also Like</h2></div><div class="products-grid" id="relatedProducts"></div></div>
+  </div>
+</div>
+
+<div class="page" id="page-cart" style="padding-top:88px;">
+  <div class="container">
+    <div class="breadcrumb"><a onclick="showPage('home')">Home</a><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg><span>Shopping Cart</span></div>
+    <h1 style="font-family:var(--font-display);font-size:36px;font-weight:800;margin:28px 0 32px;letter-spacing:-0.02em">Shopping Cart</h1>
+    <div class="cart-layout">
+      <div>
+        <div class="cart-table">
+          <div class="cart-header-row"><span>Product</span><span class="price-col">Price</span><span class="qty-col">Qty</span><span>Total</span><span></span></div>
+          <div id="cartItems"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:20px;flex-wrap:wrap;gap:12px"><button class="btn btn-outline" onclick="showPage('listing')">← Continue Shopping</button><button class="btn btn-ghost btn-sm" onclick="clearCart()" style="color:var(--red);opacity:0.8">Clear Cart</button></div>
+      </div>
+      <div class="cart-summary">
+        <div class="summary-title">Order Summary</div>
+        <div class="coupon-wrap">
+          <div class="filter-label" style="margin-bottom:10px">Coupon Code</div>
+          <div class="coupon-input-row"><input class="coupon-input" type="text" placeholder="Enter code..." id="couponInput"/><button class="btn btn-dark btn-sm" onclick="applyCoupon()">Apply</button></div>
+        </div>
+        <div class="summary-row"><span>Subtotal</span><span class="summary-val" id="cartSubtotal">$0.00</span></div>
+        <div class="summary-row"><span>Discount</span><span class="summary-val" id="cartDiscount" style="color:#4ade80">–$0.00</span></div>
+        <div class="summary-row"><span>Shipping</span><span class="summary-val" id="cartShipping">Free</span></div>
+        <div class="summary-row total"><span>Total</span><span class="summary-val" id="cartTotal" style="color:var(--blue-bright)">$0.00</span></div>
+        <button class="btn btn-primary btn-block btn-lg" style="margin-top:20px" onclick="showPage('checkout')">Proceed to Checkout →</button>
+        <div class="secure-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Secure SSL Encrypted Checkout</div>
+      </div>
+    </div>
+    <div style="height:60px"></div>
+  </div>
+</div>
+
+<div class="page" id="page-checkout" style="padding-top:88px;">
+  <div class="container">
+    <div class="breadcrumb"><a onclick="showPage('home')">Home</a><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg><a onclick="showPage('cart')">Cart</a><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg><span>Checkout</span></div>
+    <h1 style="font-family:var(--font-display);font-size:36px;font-weight:800;margin:28px 0 32px;letter-spacing:-0.02em">Checkout</h1>
+    <div class="checkout-layout">
+      <div>
+        <div class="checkout-section">
+          <div class="checkout-section-title"><span class="step-num">1</span>Contact Information</div>
+          <div class="form-grid"><div class="form-group"><label>First Name</label><input class="form-input" type="text" placeholder="John"/></div><div class="form-group"><label>Last Name</label><input class="form-input" type="text" placeholder="Doe"/></div><div class="form-group form-full"><label>Email Address</label><input class="form-input" type="email" placeholder="john@example.com"/></div><div class="form-group form-full"><label>Phone Number</label><input class="form-input" type="tel" placeholder="+1 (555) 000-0000"/></div></div>
+        </div>
+        <div class="checkout-section">
+          <div class="checkout-section-title"><span class="step-num">2</span>Shipping Address</div>
+          <div class="form-grid"><div class="form-group form-full"><label>Street Address</label><input class="form-input" type="text" placeholder="123 Main Street"/></div><div class="form-group"><label>City</label><input class="form-input" type="text" placeholder="New York"/></div><div class="form-group"><label>State / Province</label><input class="form-input" type="text" placeholder="NY"/></div><div class="form-group"><label>ZIP / Postal Code</label><input class="form-input" type="text" placeholder="10001"/></div><div class="form-group"><label>Country</label><select class="form-input form-select"><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Australia</option><option>Bangladesh</option><option>India</option></select></div></div>
+        </div>
+        <div class="checkout-section">
+          <div class="checkout-section-title"><span class="step-num">3</span>Payment Method</div>
+          <div class="payment-methods">
+            <div class="payment-opt selected" onclick="selectPayment(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg><span>Credit Card</span></div>
+            <div class="payment-opt" onclick="selectPayment(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg><span>PayPal</span></div>
+            <div class="payment-opt" onclick="selectPayment(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Apple Pay</span></div>
+          </div>
+          <div id="cardFields"><div class="form-grid"><div class="form-group form-full"><label>Card Number</label><input class="form-input" type="text" placeholder="1234 5678 9012 3456" maxlength="19"/></div><div class="form-group"><label>Expiry Date</label><input class="form-input" type="text" placeholder="MM/YY"/></div><div class="form-group"><label>CVV</label><input class="form-input" type="text" placeholder="•••" maxlength="4"/></div><div class="form-group form-full"><label>Name on Card</label><input class="form-input" type="text" placeholder="John Doe"/></div></div></div>
+        </div>
+        <button class="btn btn-primary btn-lg btn-block" onclick="placeOrder()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Place Order Securely</button>
+      </div>
+      <div class="order-summary-panel"><div class="summary-title">Order Summary</div><div class="order-items" id="checkoutItems"></div><div class="summary-row" style="font-size:14px"><span>Subtotal</span><span id="coSubtotal">$0.00</span></div><div class="summary-row" style="font-size:14px"><span>Shipping</span><span style="color:#4ade80">Free</span></div><div class="summary-row total"><span>Total</span><span id="coTotal" style="color:var(--blue-bright)">$0.00</span></div><div class="secure-badge" style="margin-top:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>256-bit SSL Encryption</div></div>
+    </div>
+    <div style="height:80px"></div>
+  </div>
+</div>
+
+<div class="page" id="page-auth">
+  <div class="auth-bg"></div>
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo"><span class="nav-logo">NEX<span>US</span></span></div>
+      <div class="auth-title" id="authTitle">Welcome Back</div><div class="auth-subtitle" id="authSub">Sign in to your account to continue</div>
+      <div class="auth-toggle"><button class="auth-toggle-btn active" id="loginTab" onclick="switchAuth('login')">Sign In</button><button class="auth-toggle-btn" id="signupTab" onclick="switchAuth('signup')">Sign Up</button></div>
+      <div class="social-btns"><div class="social-btn"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>Continue with Google</div><div class="social-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>Continue with Apple</div></div>
+      <div class="auth-divider">or</div>
+      <div id="authForm"><div class="form-group" style="margin-bottom:14px" id="nameField" style="display:none"><label>Full Name</label><input class="form-input" type="text" placeholder="John Doe"/></div><div class="form-group" style="margin-bottom:14px"><label>Email Address</label><input class="form-input" type="email" placeholder="john@example.com"/></div><div class="form-group" style="margin-bottom:20px"><label>Password</label><input class="form-input" type="password" placeholder="••••••••"/></div><button class="btn btn-primary btn-block btn-lg" onclick="showToast('Signed in successfully! Welcome back 👋')">Sign In</button></div>
+      <p style="text-align:center;font-size:13px;color:var(--white-40);margin-top:20px">By continuing, you agree to our <a href="#" style="color:var(--blue-bright)">Terms</a> and <a href="#" style="color:var(--blue-bright)">Privacy Policy</a></p>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-about" style="padding-top:68px;">
+  <div class="container">
+    <div class="about-hero"><span class="tag" style="margin-bottom:20px;display:inline-flex">Our Story</span><h1 class="hero-title" style="margin-bottom:20px">Built for the<br><span style="color:var(--blue)">Future-Forward</span></h1><p style="font-size:17px;color:var(--white-70);max-width:560px;margin:0 auto;line-height:1.7">We believe technology should elevate human potential. Since 2019, Nexus has been engineering smart devices that are as beautiful as they are powerful.</p></div>
+    <div class="about-grid">
+      <div><span class="tag" style="margin-bottom:20px;display:inline-flex">Who We Are</span><h2 style="font-family:var(--font-display);font-size:36px;font-weight:800;letter-spacing:-0.02em;margin-bottom:20px;line-height:1.1">Technology Designed<br>Around You</h2><p style="color:var(--white-70);font-size:15px;line-height:1.8;margin-bottom:16px">At Nexus, we obsess over every detail — from the materials we select to the algorithms powering our health sensors. Our team of 200+ engineers, designers, and futurists work together to create devices that seamlessly integrate into your life.</p><p style="color:var(--white-70);font-size:15px;line-height:1.8;margin-bottom:28px">Headquartered in San Francisco with R&D labs across Tokyo and Berlin, we ship to 50+ countries and have served over 50,000 happy customers worldwide.</p><button class="btn btn-primary" onclick="showPage('contact')">Get in Touch →</button></div>
+      <div class="about-img-block"><div class="about-img-wrap"><svg width="280" height="280" viewBox="0 0 280 280" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="140" cy="140" r="130" fill="var(--dark-3)" stroke="var(--border)" stroke-width="1"/><circle cx="140" cy="140" r="90" fill="var(--dark-2)" stroke="rgba(59,130,246,0.2)" stroke-width="1"/><circle cx="140" cy="140" r="50" fill="var(--blue-dim)" stroke="var(--blue-glow)" stroke-width="1"/><circle cx="140" cy="140" r="20" fill="var(--blue)" opacity="0.8"/><circle cx="140" cy="50" r="8" fill="var(--blue-bright)" opacity="0.7"/><circle cx="230" cy="140" r="6" fill="#8b5cf6" opacity="0.7"/><circle cx="140" cy="230" r="8" fill="#22c55e" opacity="0.7"/><circle cx="50" cy="140" r="6" fill="#f59e0b" opacity="0.7"/><text x="140" y="145" text-anchor="middle" fill="white" font-size="14" font-weight="700" font-family="'Syne',sans-serif">NEXUS</text><circle cx="140" cy="140" r="90" fill="none" stroke="rgba(59,130,246,0.1)" stroke-width="0.5" stroke-dasharray="4 4"/><circle cx="140" cy="140" r="130" fill="none" stroke="rgba(59,130,246,0.05)" stroke-width="0.5" stroke-dasharray="4 4"/></svg></div></div>
+    </div>
+    <div class="values-grid" style="margin-bottom:80px">
+      <div class="value-card"><div class="value-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="value-title">Quality First</div><div class="value-desc">Every product undergoes 200+ quality checks before it ships to you.</div></div>
+      <div class="value-card"><div class="value-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="value-title">Innovation</div><div class="value-desc">We invest 25% of revenue into R&D to stay at the forefront of technology.</div></div>
+      <div class="value-card"><div class="value-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="value-title">Community</div><div class="value-desc">50,000+ customers and growing. Our users inspire every product we build.</div></div>
+      <div class="value-card"><div class="value-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 22 12 2l10 20H2z"/><path d="M12 2v20"/><path d="M2 15h20"/></svg></div><div class="value-title">Sustainability</div><div class="value-desc">Carbon-neutral operations and 100% recyclable packaging by 2026.</div></div>
+    </div>
+    <div style="margin-bottom:80px">
+      <div class="section-header" style="margin-bottom:40px"><span class="tag">Meet the Team</span><h2 class="section-title">The Minds Behind Nexus</h2></div>
+      <div class="team-grid">
+        <div class="team-card"><div class="team-avatar">MK</div><div class="team-name">Marcus Kim</div><div class="team-role">CEO & Co-founder</div></div>
+        <div class="team-card"><div class="team-avatar" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">SR</div><div class="team-name">Sofia Reyes</div><div class="team-role">Chief Design Officer</div></div>
+        <div class="team-card"><div class="team-avatar" style="background:linear-gradient(135deg,#22c55e,#3b82f6)">AP</div><div class="team-name">Alex Park</div><div class="team-role">Head of Engineering</div></div>
+        <div class="team-card"><div class="team-avatar" style="background:linear-gradient(135deg,#8b5cf6,#ec4899)">LM</div><div class="team-name">Layla Mansour</div><div class="team-role">Head of Product</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-contact" style="padding-top:88px;">
+  <div class="container">
+    <div class="breadcrumb"><a onclick="showPage('home')">Home</a><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg><span>Contact</span></div>
+    <div style="padding:28px 0 48px"><span class="tag" style="display:inline-flex;margin-bottom:20px">Get in Touch</span><h1 style="font-family:var(--font-display);font-size:clamp(32px,4vw,52px);font-weight:800;letter-spacing:-0.03em;margin-bottom:16px">We'd Love to<br><span style="color:var(--blue)">Hear From You</span></h1><p style="color:var(--white-70);font-size:16px;max-width:480px;line-height:1.7">Our support team is available 24/7 to help with any questions about our products, orders, or anything else.</p></div>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <div class="contact-method"><div class="contact-method-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div><div><div class="contact-method-title">Email Us</div><div class="contact-method-val">support@nexustech.com<br>business@nexustech.com</div></div></div>
+        <div class="contact-method"><div class="contact-method-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.42 2 2 0 0 1 3.6 1.25h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.84a16 16 0 0 0 6 6l.93-.94a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7a2 2 0 0 1 1.72 2.03z"/></svg></div><div><div class="contact-method-title">Call Us</div><div class="contact-method-val">+1 (800) NEXUS-01<br>Mon–Fri, 9am–6pm EST</div></div></div>
+        <div class="contact-method"><div class="contact-method-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div><div class="contact-method-title">Live Chat</div><div class="contact-method-val">Available 24/7 via our website<br>Average response: 2 minutes</div></div></div>
+        <div class="contact-method"><div class="contact-method-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div><div class="contact-method-title">Visit Us</div><div class="contact-method-val">100 Innovation Drive<br>San Francisco, CA 94105</div></div></div>
+      </div>
+      <div class="contact-form">
+        <div class="contact-form-title">Send a Message</div>
+        <div class="form-grid"><div class="form-group"><label>First Name</label><input class="form-input" type="text" placeholder="John"/></div><div class="form-group"><label>Last Name</label><input class="form-input" type="text" placeholder="Doe"/></div><div class="form-group form-full"><label>Email</label><input class="form-input" type="email" placeholder="john@example.com"/></div><div class="form-group form-full"><label>Subject</label><select class="form-input form-select"><option>Product Inquiry</option><option>Order Support</option><option>Returns & Refunds</option><option>Technical Support</option><option>Other</option></select></div><div class="form-group form-full"><label>Message</label><textarea class="form-input form-textarea" placeholder="Tell us how we can help..."></textarea></div></div>
+        <button class="btn btn-primary btn-block btn-lg" style="margin-top:8px" onclick="showToast('Message sent! We\'ll reply within 24h ✅')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Send Message</button>
+      </div>
+    </div>
+    <div style="height:80px"></div>
+  </div>
+</div>
+<!-- ADD PRODUCT MODAL -->
+<div id="addProductModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:10000; align-items:center; justify-content:center;">
+    <div class="admin-card" style="width:100%; max-width:500px; padding:30px;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:20px;">
+            <h3>Add New Product</h3>
+            <button onclick="closeAddProductModal()" style="background:none; border:none; color:var(--white-40); cursor:pointer; font-size:20px;">&times;</button>
+        </div>
+        <form id="adminForm" onsubmit="handleAdminSubmit(event)">
+            <div class="form-group" style="margin-bottom:15px;">
+                <label>Product Name</label>
+                <input type="text" id="pName" class="form-input" placeholder="e.g. Nexus Pro Watch" required>
+            </div>
+            <div class="form-group" style="margin-bottom:15px;">
+                <label>Price (৳)</label>
+                <input type="number" id="pPrice" class="form-input" placeholder="0" required>
+            </div>
+            <div class="form-group" style="margin-bottom:25px;">
+                <label>Category</label>
+                <select id="pCat" class="form-input">
+                    <option value="Smart Watches">Smart Watches</option>
+                    <option value="Headphones">Headphones</option>
+                    <option value="Bluetooth">Bluetooth</option>
+                    <option value="Gadgets">Gadgets</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block btn-lg">Add to Database</button>
+        </form>
+    </div>
+</div>
+
+<footer id="siteFooter">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand"><span class="nav-logo">NEX<span>US</span></span><p class="footer-desc">Premium smart technology engineered for those who demand the best. Upgrade your lifestyle — upgrade your world.</p>
+        <div class="footer-socials"><div class="social-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53A4.48 4.48 0 0 0 22.43 1s-2 .9-3.14 1.09A4.52 4.52 0 0 0 12 6.39a12.81 12.81 0 0 1-9.29-4.71 4.52 4.52 0 0 0 1.39 6.04A4.49 4.49 0 0 1 2 7.3v.06a4.52 4.52 0 0 0 3.62 4.43 4.52 4.52 0 0 1-2.04.08 4.52 4.52 0 0 0 4.22 3.13A9.06 9.06 0 0 1 2 16.54 12.79 12.79 0 0 0 8.79 18.5c8.26 0 12.78-6.84 12.78-12.78 0-.19 0-.38-.01-.57A9.12 9.12 0 0 0 24 3z"/></svg></div><div class="social-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></div><div class="social-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></div><div class="social-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-1.96C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.4 19.54C5.12 20 12 20 12 20s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg></div></div></div>
+      <div><div class="footer-col-title">Products</div><div class="footer-links"><a onclick="filterCategory('Smart Watches');showPage('listing')">Smart Watches</a><a onclick="filterCategory('Headphones');showPage('listing')">Headphones</a><a onclick="filterCategory('Bluetooth');showPage('listing')">Bluetooth Devices</a><a onclick="filterCategory('Gadgets');showPage('listing')">Gadgets</a><a onclick="showPage('listing')">All Products</a></div></div>
+      <div><div class="footer-col-title">Company</div><div class="footer-links"><a onclick="showPage('about')">About Us</a><a onclick="showPage('contact')">Contact</a><a>Careers</a><a>Blog</a><a>Press Kit</a></div></div>
+      <div><div class="footer-col-title">Support</div><div class="footer-links"><a>Help Center</a><a onclick="showPage('cart')">Track Order</a><a>Returns</a><a>Warranty</a><a>Size Guide</a></div></div>
+    </div>
+    <div class="footer-bottom"><span>© 2025 Nexus Technology Inc. All rights reserved.</span><div class="payment-icons"><div class="payment-icon">VISA</div><div class="payment-icon">MC</div><div class="payment-icon">AMEX</div><div class="payment-icon">PayPal</div><div class="payment-icon">Apple Pay</div></div></div>
+  </div>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
